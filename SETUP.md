@@ -238,6 +238,31 @@ the rota.
 If all of that works, Stage 5 is solid and we can move on to Stage 6
 (brigade plan, station views and printable mise en place sheets).
 
+## How to test Stage 6 (Brigade plan, station view & printing)
+
+This one depends on the skills you set up in Stage 5 testing — a dish's
+station (Recipes) needs to match a person's skill (edited via Table
+Editor, see Stage 5 above) for anyone to be assigned.
+
+1. Sign in as manager, click **This week** → **Brigade plan**. You
+   should see one card per person who's been matched to a station this
+   week, each listing which event/dish they're covering, and a "Needs
+   cover" section for any dish whose station nobody has the skill for.
+2. Click **Station view** — the same week's ingredients, grouped by
+   station instead of by person, with quantities scaled by covers (e.g.
+   300g per cover × 90 covers = 27,000g).
+3. Click back to **Events**. Tick one or more events' checkboxes (or use
+   "Select all events"), then click **Print mise en place sheets** in
+   the top-right. Your browser's print preview should show one page per
+   day, with a column per chef listing their scaled ingredients as a
+   checklist, and a shaded "Needs cover" column for anything unassigned.
+4. Confirm the counts/quantities on the printed sheet match what you saw
+   in Brigade plan and Station view — they're built from the same
+   underlying calculation.
+
+If all of that works, Stage 6 is solid and we can move on to Stage 7
+(team-member personal logins — wiring up "My week").
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).

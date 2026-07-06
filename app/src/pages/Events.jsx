@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { fetchDishes } from '../lib/dishes';
 import { fetchEvents } from '../lib/events';
 import { fetchRecurringServices } from '../lib/recurringServices';
+import { fetchProfiles } from '../lib/profiles';
+import { printMiseEnPlace } from '../lib/printMiseEnPlace';
 import EventsList from './events/EventsList';
 import Calendar from './events/Calendar';
 import StandingServices from './events/StandingServices';
+import BrigadePlan from './events/BrigadePlan';
+import StationView from './events/StationView';
 
 const TABS = [
   { key: 'list', label: 'Events' },
@@ -19,6 +23,8 @@ export default function Events() {
   const [dishes, setDishes] = useState([]);
   const [events, setEvents] = useState([]);
   const [services, setServices] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [selectedEventIds, setSelectedEventIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -30,10 +36,11 @@ export default function Events() {
     setLoading(true);
     setError('');
     try {
-      const [d, e, s] = await Promise.all([fetchDishes(), fetchEvents(), fetchRecurringServices()]);
+      const [d, e, s, st] = await Promise.all([fetchDishes(), fetchEvents(), fetchRecurringServices(), fetchProfiles()]);
       setDishes(d);
       setEvents(e);
       setServices(s);
+      setStaff(st);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -41,10 +48,34 @@ export default function Events() {
     }
   }
 
+  function toggleSelected(id) {
+    setSelectedEventIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+  function selectAll() {
+    const allIds = events.map((e) => e.id);
+    const allSelected = allIds.length && allIds.every((id) => selectedEventIds.has(id));
+    setSelectedEventIds(allSelected ? new Set() : new Set(allIds));
+  }
+
   return (
     <>
       <div className="topline">
         <div><h1>This week</h1><p>Upload event sheets, set up standing services, and see the week at a glance.</p></div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span className="tag">{selectedEventIds.size} selected</span>
+          <button
+            className="btn"
+            onClick={() => printMiseEnPlace(events.filter((e) => selectedEventIds.has(e.id)), dishes, staff)}
+            disabled={!selectedEventIds.size}
+            style={!selectedEventIds.size ? { opacity: 0.45, cursor: 'default' } : undefined}
+          >
+            Print mise en place sheets
+          </button>
+        </div>
       </div>
       <div className="subtabs">
         {TABS.map((t) => (
@@ -60,15 +91,20 @@ export default function Events() {
         <div className="auth-error">{error}</div>
       ) : (
         <>
-          {tab === 'list' && <EventsList events={events} dishes={dishes} onChanged={load} />}
+          {tab === 'list' && (
+            <EventsList
+              events={events}
+              dishes={dishes}
+              onChanged={load}
+              selectedEventIds={selectedEventIds}
+              onToggleSelected={toggleSelected}
+              onSelectAll={selectAll}
+            />
+          )}
           {tab === 'calendar' && <Calendar events={events} services={services} />}
           {tab === 'services' && <StandingServices services={services} dishes={dishes} onChanged={load} />}
-          {tab === 'plan' && (
-            <div className="card empty"><span className="serif">Not built yet</span>Weekly mise en place, matched to brigade skills, arrives in Stage 6.</div>
-          )}
-          {tab === 'stations' && (
-            <div className="card empty"><span className="serif">Not built yet</span>This week's mise en place, grouped by station, arrives in Stage 6.</div>
-          )}
+          {tab === 'plan' && <BrigadePlan events={events} services={services} dishes={dishes} staff={staff} />}
+          {tab === 'stations' && <StationView events={events} services={services} dishes={dishes} />}
         </>
       )}
     </>

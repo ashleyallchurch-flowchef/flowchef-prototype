@@ -11,7 +11,7 @@ function isValidDate(s) {
 // and fix the parsed guess, then add to this week. Ported from the
 // prototype's pageEventsList(), now saving to the events table instead of
 // an in-memory array.
-export default function EventsList({ events, dishes, onChanged }) {
+export default function EventsList({ events, dishes, onChanged, selectedEventIds, onToggleSelected, onSelectAll }) {
   const [parsedQueue, setParsedQueue] = useState([]);
   const [pasteText, setPasteText] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -161,12 +161,25 @@ export default function EventsList({ events, dishes, onChanged }) {
       )}
 
       <p className="section-title">This week's events</p>
+      {sortedEvents.length > 0 && (
+        <button className="btn" style={{ marginBottom: 16 }} onClick={onSelectAll}>
+          {sortedEvents.every((e) => selectedEventIds.has(e.id)) ? 'Deselect all' : 'Select all events'}
+        </button>
+      )}
       {sortedEvents.length ? sortedEvents.map((ev) => (
         <div className="card event-card" key={ev.id}>
           <div className="event-head">
-            <div>
-              <p className="ename">{ev.name}</p>
-              <p className="emeta">{dayLabel(ev.date)} · {ev.time} · {ev.covers} covers</p>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <input
+                type="checkbox"
+                style={{ marginTop: 5, width: 16, height: 16 }}
+                checked={selectedEventIds.has(ev.id)}
+                onChange={() => onToggleSelected(ev.id)}
+              />
+              <div>
+                <p className="ename">{ev.name}</p>
+                <p className="emeta">{dayLabel(ev.date)} · {ev.time} · {ev.covers} covers</p>
+              </div>
             </div>
             <button className="btn" onClick={() => handleDelete(ev.id)}>Remove</button>
           </div>
