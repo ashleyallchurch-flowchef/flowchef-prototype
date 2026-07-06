@@ -1,0 +1,119 @@
+# FlowChef — setup guide
+
+This is written for a non-technical owner. It assumes you can copy/paste
+and click buttons, nothing more. Come back to this file after each stage —
+it grows as more of the app gets built.
+
+## What's in this repository
+
+- `index.html` — the original design prototype. Untouched, kept as a
+  visual reference. Not used by the real app.
+- `app/` — the real, deployable app (React).
+- `supabase/schema.sql` — the database structure. You run this once.
+- `netlify.toml` — tells Netlify how to build and deploy the app.
+
+## One-time setup
+
+### 1. Create your Supabase project
+
+1. Go to [supabase.com](https://supabase.com), sign up, and click "New project".
+2. Pick any name (e.g. "FlowChef") and a strong database password — save
+   that password somewhere safe, you likely won't need it again but it's
+   good to keep.
+3. Wait a minute or two for the project to finish setting up.
+
+### 2. Create the database structure
+
+1. In your new Supabase project, click **SQL Editor** in the left sidebar.
+2. Click **New query**.
+3. Open `supabase/schema.sql` from this repository, copy its entire
+   contents, and paste it into the SQL Editor.
+4. Click **Run**. You should see "Success. No rows returned." If you see
+   a red error instead, stop and get in touch rather than running it again
+   (running it twice will complain that tables already exist).
+
+This creates all the tables FlowChef needs and locks them down so team
+members can only ever see their own information.
+
+### 3. Create your first manager login
+
+1. In Supabase, click **Authentication** in the left sidebar, then **Users**.
+2. Click **Add user** → **Create new user**.
+3. Enter your email and a password. Untick "Auto Confirm User" is fine to
+   leave ticked — that skips needing to click a confirmation email.
+4. Click **Create user**.
+5. New users default to "team_member". To make yourself a manager: click
+   **Table Editor** in the sidebar → **profiles** table → find your row
+   (matched by your email) → click into the `role` cell → change
+   `team_member` to `manager` → press Enter/save.
+
+You now have one manager login. Repeat step 3 (only) for each team member
+you want to give a login to later — they'll default to team_member, which
+is what you want for kitchen staff.
+
+### 4. Connect the app to your Supabase project
+
+1. In Supabase, click **Project Settings** (gear icon) → **API**.
+2. Copy the **Project URL** and the **anon public** key.
+3. In this repository, go into the `app` folder and copy `.env.example`
+   to a new file named `.env` (same folder).
+4. Open `.env` and paste your Project URL and anon key in place of the
+   placeholder text.
+
+`.env` is never committed to git (it's in `.gitignore`) — it's just for
+your own machine/deployment, and it's safe because the "anon" key is
+designed to be used from a browser; the database's row-level security
+rules (from schema.sql) are what actually protect the data.
+
+### 5. Run the app locally
+
+You'll need [Node.js](https://nodejs.org) installed (the LTS version).
+Then, in a terminal, from the `app` folder:
+
+```
+npm install
+npm run dev
+```
+
+This prints a local address (usually `http://localhost:5173`). Open it in
+your browser.
+
+## How to test Stage 1
+
+1. Run the app locally (above) and open it in your browser.
+2. You should see a **Sign in** screen, styled like the rest of FlowChef.
+3. Sign in with the manager account you created in step 3. You should land
+   on an "Overview" page that says you're signed in as a manager, and the
+   sidebar shows all six sections (Recipes, Menu builder, This week, Staff
+   allocation, Supplier orders, plus Overview) — clicking the ones other
+   than Overview shows a "not built yet" placeholder, which is expected.
+4. Click **Sign out** in the bottom-left. You should land back on the
+   sign-in screen.
+5. Create a second Supabase Auth user (repeat step 3, but don't change
+   their role — leave them as `team_member`), then sign in as them. You
+   should see only one sidebar item, **My week**, and a page confirming
+   you're signed in as a team member. This proves the two roles genuinely
+   see different things, not just a UI toggle.
+6. Try visiting a manager-only address directly while signed in as the
+   team member — e.g. type `/staff` at the end of the URL. You should be
+   bounced back to "My week", not shown the staff page.
+
+If all six of those work, Stage 1 is solid and we can move on to Stage 2
+(recipes/dishes).
+
+## Deploying (Netlify)
+
+1. Push this repository to GitHub (if it isn't already).
+2. In [Netlify](https://app.netlify.com), click **Add new site** → **Import an existing project**, and pick this repository.
+3. Netlify will read `netlify.toml` automatically (base folder `app`, build
+   command `npm run build`, publish folder `app/dist`) — you shouldn't
+   need to change any of the build settings it suggests.
+4. Before the first deploy, go to **Site configuration** → **Environment
+   variables** and add the same two values from your `.env` file:
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+5. Click **Deploy**. Netlify gives you a live URL a minute or two later.
+
+Every time you push a change to your main branch on GitHub, Netlify
+rebuilds and redeploys automatically — you don't need to repeat these
+steps for future stages, only if you ever change the Supabase project
+itself.
