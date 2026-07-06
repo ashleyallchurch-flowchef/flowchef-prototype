@@ -1,0 +1,313 @@
+# FlowChef — setup guide
+
+This is written for a non-technical owner. It assumes you can copy/paste
+and click buttons, nothing more. Come back to this file after each stage —
+it grows as more of the app gets built.
+
+## What's in this repository
+
+- `index.html` — the original design prototype. Untouched, kept as a
+  visual reference. Not used by the real app.
+- `app/` — the real, deployable app (React).
+- `supabase/schema.sql` — the database structure. You run this once.
+- `netlify.toml` — tells Netlify how to build and deploy the app.
+
+## One-time setup
+
+### 1. Create your Supabase project
+
+1. Go to [supabase.com](https://supabase.com), sign up, and click "New project".
+2. Pick any name (e.g. "FlowChef") and a strong database password — save
+   that password somewhere safe, you likely won't need it again but it's
+   good to keep.
+3. Wait a minute or two for the project to finish setting up.
+
+### 2. Create the database structure
+
+1. In your new Supabase project, click **SQL Editor** in the left sidebar.
+2. Click **New query**.
+3. Open `supabase/schema.sql` from this repository, copy its entire
+   contents, and paste it into the SQL Editor.
+4. Click **Run**. You should see "Success. No rows returned." If you see
+   a red error instead, stop and get in touch rather than running it again
+   (running it twice will complain that tables already exist).
+
+This creates all the tables FlowChef needs and locks them down so team
+members can only ever see their own information.
+
+### 3. Create your first manager login
+
+1. In Supabase, click **Authentication** in the left sidebar, then **Users**.
+2. Click **Add user** → **Create new user**.
+3. Enter your email and a password. Untick "Auto Confirm User" is fine to
+   leave ticked — that skips needing to click a confirmation email.
+4. Click **Create user**.
+5. New users default to "team_member". To make yourself a manager: click
+   **Table Editor** in the sidebar → **profiles** table → find your row
+   (matched by your email) → click into the `role` cell → change
+   `team_member` to `manager` → press Enter/save.
+
+You now have one manager login. Repeat step 3 (only) for each team member
+you want to give a login to later — they'll default to team_member, which
+is what you want for kitchen staff.
+
+### 4. Connect the app to your Supabase project
+
+1. In Supabase, click **Project Settings** (gear icon) → **API**.
+2. Copy the **Project URL** and the **anon public** key.
+3. In this repository, go into the `app` folder and copy `.env.example`
+   to a new file named `.env` (same folder).
+4. Open `.env` and paste your Project URL and anon key in place of the
+   placeholder text.
+
+`.env` is never committed to git (it's in `.gitignore`) — it's just for
+your own machine/deployment, and it's safe because the "anon" key is
+designed to be used from a browser; the database's row-level security
+rules (from schema.sql) are what actually protect the data.
+
+### 5. Run the app locally
+
+You'll need [Node.js](https://nodejs.org) installed (the LTS version).
+Then, in a terminal, from the `app` folder:
+
+```
+npm install
+npm run dev
+```
+
+This prints a local address (usually `http://localhost:5173`). Open it in
+your browser.
+
+## How to test Stage 1
+
+1. Run the app locally (above) and open it in your browser.
+2. You should see a **Sign in** screen, styled like the rest of FlowChef.
+3. Sign in with the manager account you created in step 3. You should land
+   on an "Overview" page that says you're signed in as a manager, and the
+   sidebar shows all six sections (Recipes, Menu builder, This week, Staff
+   allocation, Supplier orders, plus Overview) — clicking the ones other
+   than Overview shows a "not built yet" placeholder, which is expected.
+4. Click **Sign out** in the bottom-left. You should land back on the
+   sign-in screen.
+5. Create a second Supabase Auth user (repeat step 3, but don't change
+   their role — leave them as `team_member`), then sign in as them. You
+   should see only one sidebar item, **My week**, and a page confirming
+   you're signed in as a team member. This proves the two roles genuinely
+   see different things, not just a UI toggle.
+6. Try visiting a manager-only address directly while signed in as the
+   team member — e.g. type `/staff` at the end of the URL. You should be
+   bounced back to "My week", not shown the staff page.
+
+If all six of those work, Stage 1 is solid and we can move on to Stage 2
+(recipes/dishes).
+
+## How to test Stage 2 (Recipes)
+
+Optional first step: in Supabase's SQL Editor, run
+`supabase/seed_example_dishes.sql` to load the same 7 example dishes the
+original prototype started with. This just gives you something to look
+at — skip it if you'd rather start from an empty library.
+
+1. Sign in as your manager account and click **Recipes**.
+2. If you ran the seed file, you should see 7 dish cards (lamb shoulder,
+   tomato salad, etc.), each showing course, station, prep time, cost and
+   allergens — compare against the original prototype's Recipes page,
+   they should look identical.
+3. Click **+ Import recipes**. Paste this into the "Or paste a recipe" box:
+   ```
+   Heritage Tomato Salad
+   Ingredients:
+   300g heritage tomatoes
+   125g burrata
+   20ml basil oil
+   ```
+   then click **Parse text**. A review card should appear showing the
+   guessed course (Starter), station (Cold larder), a food cost, and the
+   ingredients as pills.
+4. Change the course dropdown, edit the cost, then click **Add to
+   library**. The card should disappear from the review queue and a new
+   dish card should appear in the grid below.
+5. Refresh the whole page. The new dish should still be there — this is
+   the actual proof it's saved in the database now, not just in the
+   browser's memory like the old prototype.
+6. Sign out, sign in as a team member account, and confirm **Recipes**
+   doesn't even appear in their sidebar.
+
+If all of that works, Stage 2 is solid and we can move on to Stage 3
+(menu builder).
+
+## How to test Stage 3 (Menu builder)
+
+You'll need at least one dish in each course (Starter, Main, Dessert) in
+your recipe library for this to be worth testing — use the seed file
+from Stage 2 if you haven't added your own yet.
+
+1. Sign in as your manager account and click **Menu builder**.
+2. Click a Starter, a Main, and a Dessert from the grid at the top. Each
+   should get a green "In menu" tag, and the "Set menu" card on the left
+   should fill in with the three dishes and a running food-cost-per-cover
+   total.
+3. Click **Remove** on one of the three — it should clear back to "Click
+   a dish above to add".
+4. Change the **Covers** number, then refresh the whole page — the new
+   number should still be there (this is the database saving it, not
+   just the browser remembering it).
+5. Open the app in a second browser (or a private/incognito window),
+   sign in as the same manager, and check the menu you built is showing
+   there too — this proves it's shared, not per-browser.
+6. With all three courses filled, click **Print breakdown sheet**. Your
+   browser's print preview should show a clean sheet with each course's
+   plate breakdown — this is the same printable sheet the prototype had.
+
+If all of that works, Stage 3 is solid and we can move on to Stage 4
+(events, services and the weekly calendar).
+
+## How to test Stage 4 (Events, standing services & calendar)
+
+Optional: run `supabase/seed_example_events.sql` in the SQL Editor
+(after `seed_example_dishes.sql`, since these events reference those
+dishes by name) to load the prototype's original 2 example events.
+
+1. Sign in as manager, click **This week**. You'll see five tabs:
+   Events, Calendar, Standing services, Brigade plan, Station view — the
+   last two are still "not built yet" placeholders until Stage 6.
+2. On **Events**, paste this into "Or paste an event sheet":
+   ```
+   Lindfield Corporate Dinner
+   Date: 2026-07-02
+   Time: 19:00
+   Covers: 45
+   Dietary: Gluten free x3
+   Menu:
+   Heritage tomato salad
+   Pan-seared sea bream
+   Cheese board
+   ```
+   Click **Parse sheet**. You should see a review card with the date/time/
+   covers filled in, "Heritage tomato salad" and "Pan-seared sea bream"
+   as matched dishes, and "Cheese board" flagged as unmatched (there's no
+   dish by that name in the library).
+3. Click **Add to this week** — it should appear in the events list
+   below, sorted by date among any other events.
+4. Click **Calendar**. You should see all 7 days of the week the event
+   falls in, with the event showing on its correct day.
+5. Click **Standing services**, and create one: name it "Sunday lunch
+   service", tick **Sun**, set a time and default covers, tick a dish or
+   two, then **Create standing service**.
+6. Go back to **Calendar** — the Sunday should now show your standing
+   service, tagged "Standing service" to show it's a repeating default
+   rather than a one-off booking, alongside any real events that week.
+7. Refresh the page entirely — everything (events, the standing service)
+   should still be there.
+
+If all of that works, Stage 4 is solid and we can move on to Stage 5
+(staff allocation, holidays and conflict detection).
+
+## How to test Stage 5 (Staff allocation, holidays & conflicts)
+
+You'll need at least two Supabase Auth users for this (see "Create your
+first manager login" above) — one manager, and at least one more person
+left as the default `team_member` role, so there's more than one row in
+the rota.
+
+1. Sign in as manager, click **Staff allocation**. You should see one row
+   per person who has a login, a column per day this week, each starting
+   ticked "Off".
+2. Untick "Off" for someone on a day that has an event (use the event you
+   added in Stage 4 testing). Two time fields should appear, defaulting
+   to 09:00–17:00.
+3. Under **Skills**, click **Edit skills** on that same person's card.
+   Tick a skill matching one of your event's dishes' stations (or type a
+   new one and click **Add**), then **Save**.
+4. Refresh the page. If that person's shift now covers the event's
+   time, and their skill matches the dish's station, scroll to
+   **Conflicts this week** — it should say "No conflicts found".
+5. Now tick "Off" for that same person on that day again. Refresh —
+   **Conflicts this week** should now show a "Not rostered" conflict for
+   them, referencing the event.
+6. Under **Holidays**, use "Log a holiday" to book that same person off
+   for a date range covering the event, then Log it (it saves as already
+   approved). Refresh — the conflict should switch to "On approved
+   holiday" instead.
+7. Sign in as the team member account in a second browser/incognito
+   window, and confirm **Staff allocation** doesn't appear in their
+   sidebar and isn't reachable by typing `/staff` in the address bar.
+
+If all of that works, Stage 5 is solid and we can move on to Stage 6
+(brigade plan, station views and printable mise en place sheets).
+
+## How to test Stage 6 (Brigade plan, station view & printing)
+
+This one depends on the skills you set up in Stage 5 testing — a dish's
+station (Recipes) needs to match a person's skill (edited via Table
+Editor, see Stage 5 above) for anyone to be assigned.
+
+1. Sign in as manager, click **This week** → **Brigade plan**. You
+   should see one card per person who's been matched to a station this
+   week, each listing which event/dish they're covering, and a "Needs
+   cover" section for any dish whose station nobody has the skill for.
+2. Click **Station view** — the same week's ingredients, grouped by
+   station instead of by person, with quantities scaled by covers (e.g.
+   300g per cover × 90 covers = 27,000g).
+3. Click back to **Events**. Tick one or more events' checkboxes (or use
+   "Select all events"), then click **Print mise en place sheets** in
+   the top-right. Your browser's print preview should show one page per
+   day, with a column per chef listing their scaled ingredients as a
+   checklist, and a shaded "Needs cover" column for anything unassigned.
+4. Confirm the counts/quantities on the printed sheet match what you saw
+   in Brigade plan and Station view — they're built from the same
+   underlying calculation.
+
+If all of that works, Stage 6 is solid and we can move on to Stage 7
+(team-member personal logins — wiring up "My week").
+
+## How to test Stage 7 (My week)
+
+**One-time database update first.** While building this stage I found
+that a team member's "My week" needs to compute the exact same task
+assignment the manager's Brigade plan shows — and that only works if
+their login can read the whole team's names/skills, not just their own.
+Before testing, open Supabase's SQL Editor, paste in the contents of
+`supabase/migration_2_profiles_readable_by_team.sql`, and click Run.
+(If you're setting this up fresh rather than following along stage by
+stage, `schema.sql` already includes this — skip the migration file.)
+This doesn't change who can edit anything, only who can see the roster.
+
+1. Make sure the team member account you've been testing with has a
+   skill set (Stage 5, via **Edit skills** on their Staff allocation
+   card) that matches a dish on one of this week's events, and a shift
+   on that day.
+2. Sign in as that team member. You should land straight on **My week**
+   — it's the only thing in their sidebar.
+3. **My shifts** should show their own week, matching what you set in
+   Staff allocation. **My mise en place this week** should show only
+   their own task(s) — compare against Brigade plan in the manager view
+   to confirm it's the same assignment, just filtered to one person.
+4. Use **Request time off** to submit a date range. It should appear
+   under **My holidays** immediately, marked "pending".
+5. Sign back in as the manager, go to **Staff allocation** → **Holidays**
+   — the same request should now be visible there, pending approval.
+   Approve it.
+6. Sign back in as the team member and refresh — the request should now
+   show "approved".
+
+If all of that works, every stage is built. FlowChef now has persistent,
+shared, role-separated data instead of the prototype's in-browser-memory
+state — see the "Deploying" section below to put it live.
+
+## Deploying (Netlify)
+
+1. Push this repository to GitHub (if it isn't already).
+2. In [Netlify](https://app.netlify.com), click **Add new site** → **Import an existing project**, and pick this repository.
+3. Netlify will read `netlify.toml` automatically (base folder `app`, build
+   command `npm run build`, publish folder `app/dist`) — you shouldn't
+   need to change any of the build settings it suggests.
+4. Before the first deploy, go to **Site configuration** → **Environment
+   variables** and add the same two values from your `.env` file:
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+5. Click **Deploy**. Netlify gives you a live URL a minute or two later.
+
+Every time you push a change to your main branch on GitHub, Netlify
+rebuilds and redeploys automatically — you don't need to repeat these
+steps for future stages, only if you ever change the Supabase project
+itself.
