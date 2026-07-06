@@ -8,6 +8,7 @@ import { fetchHolidays } from '../lib/holidays';
 import { getResolvedWeekEvents, buildWeeklyPlan, getShiftConflicts } from '../lib/brigadePlan';
 import { getWeekDates, shortDay, dayLabel } from '../lib/weekPlan';
 import RotaGrid from './staff/RotaGrid';
+import SkillsGrid from './staff/SkillsGrid';
 import HolidaysPanel from './staff/HolidaysPanel';
 
 export default function Staff() {
@@ -98,20 +99,7 @@ export default function Staff() {
       <RotaGrid staff={staff} weekDates={weekDates} shiftsByProfile={shiftsByProfile} onSetOff={handleSetOff} onSetTime={handleSetTime} />
 
       <p className="section-title">Skills</p>
-      <div className="grid grid-3" style={{ marginBottom: 18 }}>
-        {staff.map((s) => (
-          <div className="card staff-card" key={s.id}>
-            <div className="avatar">{s.fullName.split(' ').map((n) => n[0]).join('')}</div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ margin: 0, fontWeight: 500, fontSize: 13.5 }}>{s.fullName}</p>
-              <p style={{ margin: '1px 0 6px', fontSize: 12, color: 'var(--ink-soft)' }}>{s.role === 'manager' ? 'Manager' : 'Team member'}{s.station ? ` · ${s.station}` : ''}</p>
-              <div className="dish-tags">
-                {s.skills.length ? s.skills.map((sk) => <span className="pill pill-olive" key={sk}>{sk}</span>) : <span className="pill pill-gray">No skills set</span>}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <SkillsGrid staff={staff} dishes={dishes} onChanged={load} />
 
       <div style={{ marginBottom: 24 }}>
         <p className="section-title">Holidays</p>

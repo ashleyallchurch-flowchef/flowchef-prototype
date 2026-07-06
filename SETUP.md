@@ -216,11 +216,9 @@ the rota.
 2. Untick "Off" for someone on a day that has an event (use the event you
    added in Stage 4 testing). Two time fields should appear, defaulting
    to 09:00–17:00.
-3. Under **Skills**, that same person's card won't have any skills listed
-   yet — skills are edited via Supabase Table Editor for now (open the
-   **profiles** table, find their row, edit the `skills` column, e.g.
-   `{"Hot pass"}`) — there's no in-app skills editor yet. Add a skill
-   matching one of your event's dishes' stations.
+3. Under **Skills**, click **Edit skills** on that same person's card.
+   Tick a skill matching one of your event's dishes' stations (or type a
+   new one and click **Add**), then **Save**.
 4. Refresh the page. If that person's shift now covers the event's
    time, and their skill matches the dish's station, scroll to
    **Conflicts this week** — it should say "No conflicts found".
@@ -276,8 +274,9 @@ stage, `schema.sql` already includes this — skip the migration file.)
 This doesn't change who can edit anything, only who can see the roster.
 
 1. Make sure the team member account you've been testing with has a
-   skill set (Stage 5, via Table Editor) that matches a dish on one of
-   this week's events, and a shift on that day.
+   skill set (Stage 5, via **Edit skills** on their Staff allocation
+   card) that matches a dish on one of this week's events, and a shift
+   on that day.
 2. Sign in as that team member. You should land straight on **My week**
    — it's the only thing in their sidebar.
 3. **My shifts** should show their own week, matching what you set in
