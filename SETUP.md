@@ -136,6 +136,32 @@ at — skip it if you'd rather start from an empty library.
 If all of that works, Stage 2 is solid and we can move on to Stage 3
 (menu builder).
 
+## How to test Stage 3 (Menu builder)
+
+You'll need at least one dish in each course (Starter, Main, Dessert) in
+your recipe library for this to be worth testing — use the seed file
+from Stage 2 if you haven't added your own yet.
+
+1. Sign in as your manager account and click **Menu builder**.
+2. Click a Starter, a Main, and a Dessert from the grid at the top. Each
+   should get a green "In menu" tag, and the "Set menu" card on the left
+   should fill in with the three dishes and a running food-cost-per-cover
+   total.
+3. Click **Remove** on one of the three — it should clear back to "Click
+   a dish above to add".
+4. Change the **Covers** number, then refresh the whole page — the new
+   number should still be there (this is the database saving it, not
+   just the browser remembering it).
+5. Open the app in a second browser (or a private/incognito window),
+   sign in as the same manager, and check the menu you built is showing
+   there too — this proves it's shared, not per-browser.
+6. With all three courses filled, click **Print breakdown sheet**. Your
+   browser's print preview should show a clean sheet with each course's
+   plate breakdown — this is the same printable sheet the prototype had.
+
+If all of that works, Stage 3 is solid and we can move on to Stage 4
+(events, services and the weekly calendar).
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).

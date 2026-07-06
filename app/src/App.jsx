@@ -5,6 +5,7 @@ import Shell from './layout/Shell';
 import Overview from './pages/Overview';
 import MyWeek from './pages/MyWeek';
 import Recipes from './pages/Recipes';
+import MenuBuilder from './pages/MenuBuilder';
 import ComingSoon from './pages/ComingSoon';
 
 // Manager-only sections redirect a team member back to their own "My
@@ -31,7 +32,7 @@ export default function App() {
             <Route element={<Shell />}>
               <Route path="/" element={<Home />} />
               <Route path="/recipes" element={<RequireManager><Recipes /></RequireManager>} />
-              <Route path="/menu" element={<RequireManager><ComingSoon title="Menu builder" blurb="Browse the recipe library and build a set menu." stage={3} /></RequireManager>} />
+              <Route path="/menu" element={<RequireManager><MenuBuilder /></RequireManager>} />
               <Route path="/events" element={<RequireManager><ComingSoon title="This week" blurb="Events, services and the weekly brigade plan." stage={4} /></RequireManager>} />
               <Route path="/staff" element={<RequireManager><ComingSoon title="Staff allocation" blurb="Weekly rota, skills and holiday conflicts." stage={5} /></RequireManager>} />
               <Route path="/orders" element={<RequireManager><ComingSoon title="Supplier orders" blurb="Draft purchase orders from your production plan." stage={4} /></RequireManager>} />
@@ -39,6 +40,10 @@ export default function App() {
             </Route>
           </Routes>
         </ProtectedRoute>
+        {/* Printable sheets (menu breakdown, mise en place) write their HTML
+            into this div and call window.print() — see global.css's
+            @media print rule, which hides everything else when printing. */}
+        <div id="printArea"></div>
       </AuthProvider>
     </BrowserRouter>
   );
