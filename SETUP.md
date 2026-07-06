@@ -162,6 +162,47 @@ from Stage 2 if you haven't added your own yet.
 If all of that works, Stage 3 is solid and we can move on to Stage 4
 (events, services and the weekly calendar).
 
+## How to test Stage 4 (Events, standing services & calendar)
+
+Optional: run `supabase/seed_example_events.sql` in the SQL Editor
+(after `seed_example_dishes.sql`, since these events reference those
+dishes by name) to load the prototype's original 2 example events.
+
+1. Sign in as manager, click **This week**. You'll see five tabs:
+   Events, Calendar, Standing services, Brigade plan, Station view — the
+   last two are still "not built yet" placeholders until Stage 6.
+2. On **Events**, paste this into "Or paste an event sheet":
+   ```
+   Lindfield Corporate Dinner
+   Date: 2026-07-02
+   Time: 19:00
+   Covers: 45
+   Dietary: Gluten free x3
+   Menu:
+   Heritage tomato salad
+   Pan-seared sea bream
+   Cheese board
+   ```
+   Click **Parse sheet**. You should see a review card with the date/time/
+   covers filled in, "Heritage tomato salad" and "Pan-seared sea bream"
+   as matched dishes, and "Cheese board" flagged as unmatched (there's no
+   dish by that name in the library).
+3. Click **Add to this week** — it should appear in the events list
+   below, sorted by date among any other events.
+4. Click **Calendar**. You should see all 7 days of the week the event
+   falls in, with the event showing on its correct day.
+5. Click **Standing services**, and create one: name it "Sunday lunch
+   service", tick **Sun**, set a time and default covers, tick a dish or
+   two, then **Create standing service**.
+6. Go back to **Calendar** — the Sunday should now show your standing
+   service, tagged "Standing service" to show it's a repeating default
+   rather than a one-off booking, alongside any real events that week.
+7. Refresh the page entirely — everything (events, the standing service)
+   should still be there.
+
+If all of that works, Stage 4 is solid and we can move on to Stage 5
+(staff allocation, holidays and conflict detection).
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).
