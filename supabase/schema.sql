@@ -209,11 +209,17 @@ alter table public.shifts enable row level security;
 alter table public.holidays enable row level security;
 alter table public.menu_draft enable row level security;
 
--- Profiles: you can always see your own profile; managers can see everyone
--- (they need names to build the rota and brigade plan). Only managers can
--- create/edit/delete profiles (new logins are handled by the trigger above).
+-- Profiles: any logged-in user can read the whole team roster (same
+-- read-for-everyone pattern as dishes/events below). This isn't just
+-- convenience — the brigade plan is computed independently on whatever
+-- device is looking at it (see brigadePlan.js), by matching every
+-- event's required stations against every staff member's skills. A
+-- team member's "My week" has to see the exact same input list of staff
+-- the manager's screen does, or it would compute a different, wrong
+-- answer for who's assigned what. Only managers can create/edit/delete
+-- profiles (new logins are handled by the trigger above).
 create policy "profiles_select" on public.profiles
-  for select using (auth.uid() = id or public.is_manager());
+  for select using (auth.uid() is not null);
 create policy "profiles_write" on public.profiles
   for all using (public.is_manager()) with check (public.is_manager());
 

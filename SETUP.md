@@ -263,6 +263,39 @@ Editor, see Stage 5 above) for anyone to be assigned.
 If all of that works, Stage 6 is solid and we can move on to Stage 7
 (team-member personal logins — wiring up "My week").
 
+## How to test Stage 7 (My week)
+
+**One-time database update first.** While building this stage I found
+that a team member's "My week" needs to compute the exact same task
+assignment the manager's Brigade plan shows — and that only works if
+their login can read the whole team's names/skills, not just their own.
+Before testing, open Supabase's SQL Editor, paste in the contents of
+`supabase/migration_2_profiles_readable_by_team.sql`, and click Run.
+(If you're setting this up fresh rather than following along stage by
+stage, `schema.sql` already includes this — skip the migration file.)
+This doesn't change who can edit anything, only who can see the roster.
+
+1. Make sure the team member account you've been testing with has a
+   skill set (Stage 5, via Table Editor) that matches a dish on one of
+   this week's events, and a shift on that day.
+2. Sign in as that team member. You should land straight on **My week**
+   — it's the only thing in their sidebar.
+3. **My shifts** should show their own week, matching what you set in
+   Staff allocation. **My mise en place this week** should show only
+   their own task(s) — compare against Brigade plan in the manager view
+   to confirm it's the same assignment, just filtered to one person.
+4. Use **Request time off** to submit a date range. It should appear
+   under **My holidays** immediately, marked "pending".
+5. Sign back in as the manager, go to **Staff allocation** → **Holidays**
+   — the same request should now be visible there, pending approval.
+   Approve it.
+6. Sign back in as the team member and refresh — the request should now
+   show "approved".
+
+If all of that works, every stage is built. FlowChef now has persistent,
+shared, role-separated data instead of the prototype's in-browser-memory
+state — see the "Deploying" section below to put it live.
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).
