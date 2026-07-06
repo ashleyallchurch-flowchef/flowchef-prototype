@@ -101,6 +101,41 @@ your browser.
 If all six of those work, Stage 1 is solid and we can move on to Stage 2
 (recipes/dishes).
 
+## How to test Stage 2 (Recipes)
+
+Optional first step: in Supabase's SQL Editor, run
+`supabase/seed_example_dishes.sql` to load the same 7 example dishes the
+original prototype started with. This just gives you something to look
+at — skip it if you'd rather start from an empty library.
+
+1. Sign in as your manager account and click **Recipes**.
+2. If you ran the seed file, you should see 7 dish cards (lamb shoulder,
+   tomato salad, etc.), each showing course, station, prep time, cost and
+   allergens — compare against the original prototype's Recipes page,
+   they should look identical.
+3. Click **+ Import recipes**. Paste this into the "Or paste a recipe" box:
+   ```
+   Heritage Tomato Salad
+   Ingredients:
+   300g heritage tomatoes
+   125g burrata
+   20ml basil oil
+   ```
+   then click **Parse text**. A review card should appear showing the
+   guessed course (Starter), station (Cold larder), a food cost, and the
+   ingredients as pills.
+4. Change the course dropdown, edit the cost, then click **Add to
+   library**. The card should disappear from the review queue and a new
+   dish card should appear in the grid below.
+5. Refresh the whole page. The new dish should still be there — this is
+   the actual proof it's saved in the database now, not just in the
+   browser's memory like the old prototype.
+6. Sign out, sign in as a team member account, and confirm **Recipes**
+   doesn't even appear in their sidebar.
+
+If all of that works, Stage 2 is solid and we can move on to Stage 3
+(menu builder).
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).
