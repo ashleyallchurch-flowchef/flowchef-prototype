@@ -7,6 +7,7 @@ import MyWeek from './pages/MyWeek';
 import Recipes from './pages/Recipes';
 import MenuBuilder from './pages/MenuBuilder';
 import Events from './pages/Events';
+import Staff from './pages/Staff';
 import ComingSoon from './pages/ComingSoon';
 
 // Manager-only sections redirect a team member back to their own "My
@@ -35,7 +36,7 @@ export default function App() {
               <Route path="/recipes" element={<RequireManager><Recipes /></RequireManager>} />
               <Route path="/menu" element={<RequireManager><MenuBuilder /></RequireManager>} />
               <Route path="/events" element={<RequireManager><Events /></RequireManager>} />
-              <Route path="/staff" element={<RequireManager><ComingSoon title="Staff allocation" blurb="Weekly rota, skills and holiday conflicts." stage={5} /></RequireManager>} />
+              <Route path="/staff" element={<RequireManager><Staff /></RequireManager>} />
               <Route path="/orders" element={<RequireManager><ComingSoon title="Supplier orders" blurb="Draft purchase orders from your production plan." stage={4} /></RequireManager>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

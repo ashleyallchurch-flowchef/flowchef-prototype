@@ -203,6 +203,41 @@ dishes by name) to load the prototype's original 2 example events.
 If all of that works, Stage 4 is solid and we can move on to Stage 5
 (staff allocation, holidays and conflict detection).
 
+## How to test Stage 5 (Staff allocation, holidays & conflicts)
+
+You'll need at least two Supabase Auth users for this (see "Create your
+first manager login" above) — one manager, and at least one more person
+left as the default `team_member` role, so there's more than one row in
+the rota.
+
+1. Sign in as manager, click **Staff allocation**. You should see one row
+   per person who has a login, a column per day this week, each starting
+   ticked "Off".
+2. Untick "Off" for someone on a day that has an event (use the event you
+   added in Stage 4 testing). Two time fields should appear, defaulting
+   to 09:00–17:00.
+3. Under **Skills**, that same person's card won't have any skills listed
+   yet — skills are edited via Supabase Table Editor for now (open the
+   **profiles** table, find their row, edit the `skills` column, e.g.
+   `{"Hot pass"}`) — there's no in-app skills editor yet. Add a skill
+   matching one of your event's dishes' stations.
+4. Refresh the page. If that person's shift now covers the event's
+   time, and their skill matches the dish's station, scroll to
+   **Conflicts this week** — it should say "No conflicts found".
+5. Now tick "Off" for that same person on that day again. Refresh —
+   **Conflicts this week** should now show a "Not rostered" conflict for
+   them, referencing the event.
+6. Under **Holidays**, use "Log a holiday" to book that same person off
+   for a date range covering the event, then Log it (it saves as already
+   approved). Refresh — the conflict should switch to "On approved
+   holiday" instead.
+7. Sign in as the team member account in a second browser/incognito
+   window, and confirm **Staff allocation** doesn't appear in their
+   sidebar and isn't reachable by typing `/staff` in the address bar.
+
+If all of that works, Stage 5 is solid and we can move on to Stage 6
+(brigade plan, station views and printable mise en place sheets).
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).
