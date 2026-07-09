@@ -252,7 +252,7 @@
     width:32px;height:32px;border:none;background:none;cursor:pointer;padding:0;
   }
   .hamburger span{display:block;width:20px;height:2px;background:var(--cream);border-radius:2px;}
-  .nav-backdrop{display:none;position:fixed;inset:0;background:rgba(20,22,26,0.5);z-index:45;}
+  .nav-backdrop{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,22,26,0.5);z-index:45;}
   .nav-backdrop.open{display:block;}
 
   @media (max-width: 860px){
@@ -705,7 +705,8 @@ function pageEventsStations(){
     ev.dishIds.forEach(id => {
       const d = dishes.find(x=>x.id===id);
       if(!d) return;
-      (byStation[d.station] ||= []).push({dish:d, ev});
+      if(!byStation[d.station]) byStation[d.station] = [];
+      byStation[d.station].push({dish:d, ev});
     });
   });
   const stationNames = Object.keys(byStation);
@@ -769,7 +770,7 @@ function getShiftConflicts(){
     const sIdx = staff.findIndex(s=>s.name===name);
     if(sIdx===-1) return;
     const byDate = {};
-    personBlocks[name].forEach(b => { (byDate[b.date] ||= []).push(b); });
+    personBlocks[name].forEach(b => { if(!byDate[b.date]) byDate[b.date] = []; byDate[b.date].push(b); });
     Object.keys(byDate).forEach(date => {
       const blocks = byDate[date];
       const shift = staff[sIdx].shifts[date];
@@ -1141,13 +1142,15 @@ function printMiseEnPlace(){
   const byDate = {};
   Object.keys(personBlocks).forEach(name => {
     personBlocks[name].forEach(b => {
-      (byDate[b.date] ||= {});
-      (byDate[b.date][name] ||= []).push(b);
+      if(!byDate[b.date]) byDate[b.date] = {};
+      if(!byDate[b.date][name]) byDate[b.date][name] = [];
+      byDate[b.date][name].push(b);
     });
   });
   unassigned.forEach(u => {
-    (byDate[u.date] ||= {});
-    (byDate[u.date]['__unassigned'] ||= []).push(u);
+    if(!byDate[u.date]) byDate[u.date] = {};
+    if(!byDate[u.date]['__unassigned']) byDate[u.date]['__unassigned'] = [];
+    byDate[u.date]['__unassigned'].push(u);
   });
 
   const dates = Object.keys(byDate).sort();
@@ -1220,7 +1223,7 @@ function printMiseEnPlace(){
 function buildWeeklyPlan(eventSubset){
   const evs = eventSubset || events;
   const byDate = {};
-  evs.forEach(ev => { (byDate[ev.date] ||= []).push(ev); });
+  evs.forEach(ev => { if(!byDate[ev.date]) byDate[ev.date] = []; byDate[ev.date].push(ev); });
   const dates = Object.keys(byDate).sort();
 
   const staffRotation = {}; // station -> rotation index
@@ -1233,7 +1236,8 @@ function buildWeeklyPlan(eventSubset){
       ev.dishIds.forEach(id => {
         const d = dishes.find(x=>x.id===id);
         if(!d) return;
-        (byStation[d.station] ||= []).push(d);
+        if(!byStation[d.station]) byStation[d.station] = [];
+        byStation[d.station].push(d);
       });
       Object.keys(byStation).forEach(station => {
         const eligible = staff.filter(s => s.skills.includes(station));
@@ -1245,10 +1249,12 @@ function buildWeeklyPlan(eventSubset){
           unassigned.push({date, event: ev.name, station, items});
           return;
         }
-        const idx = (staffRotation[station] ||= 0) % eligible.length;
+        if(!staffRotation[station]) staffRotation[station] = 0;
+        const idx = staffRotation[station] % eligible.length;
         staffRotation[station]++;
         const person = eligible[idx];
-        (personBlocks[person.name] ||= []).push({date, event: ev.name, eventId: ev.id, eventTime: ev.time, station, items, role: person.role});
+        if(!personBlocks[person.name]) personBlocks[person.name] = [];
+        personBlocks[person.name].push({date, event: ev.name, eventId: ev.id, eventTime: ev.time, station, items, role: person.role});
       });
     });
   });
