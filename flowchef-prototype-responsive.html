@@ -308,7 +308,7 @@
       <div class="name"><span>Flow</span><b>Chef</b></div>
     </div>
     <nav id="nav"></nav>
-    <div class="sidebar-foot">Turn a menu into<br>an organised kitchen.</div>
+    <div class="sidebar-foot">Saved on this device only.<br><a href="#" onclick="resetSavedData();return false;" style="color:#9CA2AA;">Reset to sample data</a></div>
   </div>
   <main id="main"></main>
 </div>
@@ -316,7 +316,7 @@
 
 <script>
 /* ---------------- DATA ---------------- */
-const dishes = [
+let dishes = [
   {id:1, name:"Slow-roast lamb shoulder", course:"Main", station:"Hot pass", allergens:["Gluten"], cost:6.40, prepMins:35, season:"Autumn",
    components:["Slow-roast lamb shoulder","Red wine jus","Garlic confit","Rosemary oil","Charred hispi cabbage"],
    ingredients:[
@@ -354,7 +354,7 @@ const dishes = [
   ]},
 ];
 
-const staff = [
+let staff = [
   {name:"Joe Whitfield", role:"Sous chef", skills:["Hot pass","Sauces"], station:"Hot pass", shifts:{
     "2026-06-29":{start:"08:00",end:"17:00"}, "2026-06-30":{start:"08:00",end:"17:00"}, "2026-07-01":{start:"08:00",end:"17:00"},
     "2026-07-02":{start:"08:00",end:"22:00"}, "2026-07-03":{start:"08:00",end:"17:00"}, "2026-07-04":{start:"08:00",end:"23:00"}, "2026-07-05":null
@@ -379,6 +379,34 @@ const staff = [
 
 let menuSlots = {Starter:null, Main:null, Dessert:null};
 let coverCount = 80;
+
+/* ---------------- LOCAL SAVE (this browser only, no account/server) ---------------- */
+const STORAGE_KEY = "flowchef-prototype-data-v1";
+
+function loadSavedData(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  } catch(e){
+    console.warn("Could not read saved FlowChef data, starting from the sample data instead.", e);
+    return null;
+  }
+}
+function saveData(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      dishes, staff, events, menuSlots, coverCount, nextDishId, nextEventId
+    }));
+  } catch(e){
+    console.warn("Could not save FlowChef data to this device (storage may be full or disabled).", e);
+  }
+}
+function resetSavedData(){
+  if(!confirm("Clear everything saved on this device and start over from the sample data?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
 
 /* ---------------- NAV ---------------- */
 const pages = [
@@ -1006,6 +1034,22 @@ let events = [
 ];
 let parsedEventQueue = [];
 let nextEventId = 300;
+
+// Swap in whatever was last saved on this device, if anything — done
+// here (rather than where each variable is first declared above)
+// because this is the point where every one of them has its sample-data
+// default assigned and ready to be overridden.
+const savedData = loadSavedData();
+if(savedData){
+  if(savedData.dishes) dishes = savedData.dishes;
+  if(savedData.staff) staff = savedData.staff;
+  if(savedData.events) events = savedData.events;
+  if(savedData.menuSlots) menuSlots = savedData.menuSlots;
+  if(savedData.coverCount != null) coverCount = savedData.coverCount;
+  if(savedData.nextDishId) nextDishId = savedData.nextDishId;
+  if(savedData.nextEventId) nextEventId = savedData.nextEventId;
+}
+
 let eventsTab = "list"; // "list" | "plan"
 let selectedEventIds = new Set();
 function toggleEventSelected(id){
@@ -1462,6 +1506,7 @@ function render(){
       edz.ondrop = e => { e.preventDefault(); edz.classList.remove('drag'); handleEventFiles(e.dataTransfer.files); };
     }
   }
+  saveData();
 }
 render();
 </script>
