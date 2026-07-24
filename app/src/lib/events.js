@@ -10,6 +10,7 @@ function fromRow(row) {
     dietary: row.dietary || [],
     unmatched: row.unmatched || [],
     sourcePatternId: row.source_pattern_id,
+    sourceContractId: row.source_contract_id,
     dishIds: (row.event_dishes || []).map((ed) => ed.dish_id),
   };
 }

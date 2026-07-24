@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthContext';
 import { fetchDishes } from '../lib/dishes';
 import { fetchEvents } from '../lib/events';
 import { fetchRecurringServices } from '../lib/recurringServices';
+import { fetchContracts } from '../lib/contracts';
+import { fetchMenus } from '../lib/menus';
 import { fetchProfiles } from '../lib/profiles';
 import { fetchShifts } from '../lib/shifts';
 import { fetchHolidays } from '../lib/holidays';
@@ -31,10 +33,10 @@ export default function Overview() {
     setLoading(true);
     setError('');
     try {
-      const [d, e, services, staff, holidays] = await Promise.all([
-        fetchDishes(), fetchEvents(), fetchRecurringServices(), fetchProfiles(), fetchHolidays(),
+      const [d, e, services, contracts, menus, staff, holidays] = await Promise.all([
+        fetchDishes(), fetchEvents(), fetchRecurringServices(), fetchContracts(), fetchMenus(), fetchProfiles(), fetchHolidays(),
       ]);
-      const resolved = getResolvedWeekEvents(e, services);
+      const resolved = getResolvedWeekEvents(e, services, contracts, menus);
       const shiftsByProfile = await fetchShifts(getWeekDates(e));
       const { personBlocks } = buildWeeklyPlan(resolved, d, staff);
       setDishes(d);

@@ -377,6 +377,40 @@ Calendar, Brigade plan, Station view, or staff conflict checks yet —
 those still read from standing services. That wiring, and retiring
 standing services once it's done, are the next two stages.
 
+## How to test contracts feeding into the resolved week
+
+Calendar, Brigade plan, Station view, Staff allocation, My week, and
+Overview now all resolve contracts the same way they already resolved
+standing services: for each day of the week being shown, work out that
+contract's day-position in its rotation (counting from its cycle start
+date), look up which menu is assigned to that position, and — if one
+is — add a virtual entry for that contract with that menu's dishes,
+scaled by the contract's default covers. This is on top of standing
+services, not a replacement of them yet, so both can be in use at once.
+
+1. In **Contracts**, make sure a contract has at least one menu assigned
+   somewhere in its cycle (see the previous section).
+2. Go to **This week** → **Calendar**. A day whose cycle-position has a
+   menu assigned should show the contract's name and covers, tagged
+   **Contract** (a standing service's forecast is tagged **Standing
+   service** — same idea, different source, both possible on the same
+   day if you set both up).
+3. **Brigade plan** and **Station view** should include that contract's
+   dishes in their totals — station groupings and scaled ingredient
+   quantities should reflect the contract's covers, same as any other
+   event.
+4. **Staff allocation** → **Conflicts this week** should flag anyone
+   assigned to a contract day who isn't rostered on, same as it already
+   does for one-off events and standing services.
+5. **Overview**'s "Events this week" count and "Coming up" list should
+   include the contract's day(s); a team member's **My week** should
+   show their own tasks from a contract day the same way it shows tasks
+   from any other event.
+6. Change the contract's cycle (swap which menu plays on a day, or
+   change the cycle length/start date) and refresh — the Calendar entry
+   should update to match immediately, since none of this is stored
+   anywhere except the contract's own cycle definition.
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).

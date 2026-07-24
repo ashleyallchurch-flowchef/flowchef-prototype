@@ -3,6 +3,8 @@ import { fetchProfiles } from '../lib/profiles';
 import { fetchEvents } from '../lib/events';
 import { fetchDishes } from '../lib/dishes';
 import { fetchRecurringServices } from '../lib/recurringServices';
+import { fetchContracts } from '../lib/contracts';
+import { fetchMenus } from '../lib/menus';
 import { fetchShifts, setShiftOff as saveShiftOff, setShift as saveShift } from '../lib/shifts';
 import { fetchHolidays } from '../lib/holidays';
 import { getResolvedWeekEvents, buildWeeklyPlan, getShiftConflicts } from '../lib/brigadePlan';
@@ -16,6 +18,8 @@ export default function Staff() {
   const [events, setEvents] = useState([]);
   const [dishes, setDishes] = useState([]);
   const [services, setServices] = useState([]);
+  const [contracts, setContracts] = useState([]);
+  const [menus, setMenus] = useState([]);
   const [holidays, setHolidays] = useState([]);
   const [shiftsByProfile, setShiftsByProfile] = useState({});
   const [loading, setLoading] = useState(true);
@@ -29,13 +33,15 @@ export default function Staff() {
     setLoading(true);
     setError('');
     try {
-      const [s, e, d, sv, h] = await Promise.all([
-        fetchProfiles(), fetchEvents(), fetchDishes(), fetchRecurringServices(), fetchHolidays(),
+      const [s, e, d, sv, c, m, h] = await Promise.all([
+        fetchProfiles(), fetchEvents(), fetchDishes(), fetchRecurringServices(), fetchContracts(), fetchMenus(), fetchHolidays(),
       ]);
       setStaff(s);
       setEvents(e);
       setDishes(d);
       setServices(sv);
+      setContracts(c);
+      setMenus(m);
       setHolidays(h);
       const weekDates = getWeekDates(e);
       setShiftsByProfile(await fetchShifts(weekDates));
@@ -83,7 +89,7 @@ export default function Staff() {
   if (loading) return <p style={{ color: 'var(--ink-soft)' }}>Loading staff allocation…</p>;
 
   const weekDates = getWeekDates(events);
-  const resolvedEvents = getResolvedWeekEvents(events, services);
+  const resolvedEvents = getResolvedWeekEvents(events, services, contracts, menus);
   const { personBlocks } = buildWeeklyPlan(resolvedEvents, dishes, staff);
   const conflicts = getShiftConflicts(personBlocks, staff, shiftsByProfile, holidays);
 

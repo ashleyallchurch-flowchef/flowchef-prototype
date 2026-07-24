@@ -3,6 +3,8 @@ import { useAuth } from '../auth/AuthContext';
 import { fetchDishes } from '../lib/dishes';
 import { fetchEvents } from '../lib/events';
 import { fetchRecurringServices } from '../lib/recurringServices';
+import { fetchContracts } from '../lib/contracts';
+import { fetchMenus } from '../lib/menus';
 import { fetchProfiles } from '../lib/profiles';
 import { fetchShifts } from '../lib/shifts';
 import { fetchHolidays, createHoliday } from '../lib/holidays';
@@ -24,6 +26,8 @@ export default function MyWeek() {
   const [events, setEvents] = useState([]);
   const [dishes, setDishes] = useState([]);
   const [services, setServices] = useState([]);
+  const [contracts, setContracts] = useState([]);
+  const [menus, setMenus] = useState([]);
   const [staff, setStaff] = useState([]);
   const [shifts, setShifts] = useState({});
   const [holidays, setHolidays] = useState([]);
@@ -40,12 +44,14 @@ export default function MyWeek() {
     setLoading(true);
     setError('');
     try {
-      const [e, d, sv, st, h] = await Promise.all([
-        fetchEvents(), fetchDishes(), fetchRecurringServices(), fetchProfiles(), fetchHolidays(),
+      const [e, d, sv, c, m, st, h] = await Promise.all([
+        fetchEvents(), fetchDishes(), fetchRecurringServices(), fetchContracts(), fetchMenus(), fetchProfiles(), fetchHolidays(),
       ]);
       setEvents(e);
       setDishes(d);
       setServices(sv);
+      setContracts(c);
+      setMenus(m);
       setStaff(st);
       setHolidays(h);
       setShifts(await fetchShifts(getWeekDates(e)));
@@ -77,7 +83,7 @@ export default function MyWeek() {
   if (loading) return <p style={{ color: 'var(--ink-soft)' }}>Loading your week…</p>;
 
   const weekDates = getWeekDates(events);
-  const resolvedEvents = getResolvedWeekEvents(events, services);
+  const resolvedEvents = getResolvedWeekEvents(events, services, contracts, menus);
   const { personBlocks } = buildWeeklyPlan(resolvedEvents, dishes, staff);
   const myBlocks = personBlocks[profile.id] || [];
   const myShifts = shifts[profile.id] || {};

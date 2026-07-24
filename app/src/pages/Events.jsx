@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { fetchDishes } from '../lib/dishes';
 import { fetchEvents } from '../lib/events';
 import { fetchRecurringServices } from '../lib/recurringServices';
+import { fetchContracts } from '../lib/contracts';
+import { fetchMenus } from '../lib/menus';
 import { fetchProfiles } from '../lib/profiles';
 import { printMiseEnPlace } from '../lib/printMiseEnPlace';
 import EventsList from './events/EventsList';
@@ -25,6 +27,8 @@ export default function Events() {
   const [dishes, setDishes] = useState([]);
   const [events, setEvents] = useState([]);
   const [services, setServices] = useState([]);
+  const [contracts, setContracts] = useState([]);
+  const [menus, setMenus] = useState([]);
   const [staff, setStaff] = useState([]);
   const [selectedEventIds, setSelectedEventIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
@@ -38,10 +42,14 @@ export default function Events() {
     setLoading(true);
     setError('');
     try {
-      const [d, e, s, st] = await Promise.all([fetchDishes(), fetchEvents(), fetchRecurringServices(), fetchProfiles()]);
+      const [d, e, s, c, m, st] = await Promise.all([
+        fetchDishes(), fetchEvents(), fetchRecurringServices(), fetchContracts(), fetchMenus(), fetchProfiles(),
+      ]);
       setDishes(d);
       setEvents(e);
       setServices(s);
+      setContracts(c);
+      setMenus(m);
       setStaff(st);
     } catch (err) {
       setError(err.message);
@@ -103,11 +111,11 @@ export default function Events() {
               onSelectAll={selectAll}
             />
           )}
-          {tab === 'calendar' && <Calendar events={events} services={services} />}
+          {tab === 'calendar' && <Calendar events={events} services={services} contracts={contracts} menus={menus} />}
           {tab === 'services' && <StandingServices services={services} dishes={dishes} onChanged={load} />}
-          {tab === 'contracts' && <Contracts />}
-          {tab === 'plan' && <BrigadePlan events={events} services={services} dishes={dishes} staff={staff} />}
-          {tab === 'stations' && <StationView events={events} services={services} dishes={dishes} />}
+          {tab === 'contracts' && <Contracts onChanged={load} />}
+          {tab === 'plan' && <BrigadePlan events={events} services={services} contracts={contracts} menus={menus} dishes={dishes} staff={staff} />}
+          {tab === 'stations' && <StationView events={events} services={services} contracts={contracts} menus={menus} dishes={dishes} />}
         </>
       )}
     </>

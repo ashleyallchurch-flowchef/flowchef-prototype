@@ -27,7 +27,7 @@ const emptyForm = { name: '', defaultCovers: '', notes: '', cycleLengthDays: 7, 
 // a single week repeating forever. Both exist side by side for now;
 // standing services are retired once the resolved-week engine (Calendar,
 // Brigade plan, Station view, etc.) reads from contracts instead.
-export default function Contracts() {
+export default function Contracts({ onChanged }) {
   const [contracts, setContracts] = useState([]);
   const [menus, setMenus] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,6 +60,7 @@ export default function Contracts() {
       const created = await createContract(form);
       setForm(emptyForm);
       await load();
+      onChanged?.();
       setEditingId(created.id);
     } catch (e) {
       setError(e.message);
@@ -73,6 +74,7 @@ export default function Contracts() {
       await deleteContract(id);
       if (editingId === id) setEditingId(null);
       await load();
+      onChanged?.();
     } catch (e) {
       setError(e.message);
     }
@@ -83,6 +85,7 @@ export default function Contracts() {
     try {
       await updateContract(contract.id, { ...contract, ...patch });
       await load();
+      onChanged?.();
     } catch (e) {
       setError(e.message);
     }
@@ -94,6 +97,7 @@ export default function Contracts() {
       if (menuId) await setCycleDay(contract.id, dayIndex, menuId);
       else await clearCycleDay(contract.id, dayIndex);
       await load();
+      onChanged?.();
     } catch (e) {
       setError(e.message);
     }

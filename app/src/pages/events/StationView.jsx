@@ -4,10 +4,10 @@ import { dayLabel } from '../../lib/weekPlan';
 // Ported from the prototype's pageEventsStations(): every ingredient
 // needed this week, grouped by station and scaled by covers, so a
 // section can see its whole week's prep at a glance.
-export default function StationView({ events, services, dishes }) {
-  const resolved = getResolvedWeekEvents(events, services);
+export default function StationView({ events, services, contracts = [], menus = [], dishes }) {
+  const resolved = getResolvedWeekEvents(events, services, contracts, menus);
   if (!resolved.length) {
-    return <div className="card empty"><span className="serif">No events yet</span>Add an event, or set up a standing service, and FlowChef will aggregate mise en place by station for the whole week.</div>;
+    return <div className="card empty"><span className="serif">No events yet</span>Add an event, or set up a standing service or contract, and FlowChef will aggregate mise en place by station for the whole week.</div>;
   }
   const byStation = {};
   resolved.forEach((ev) => {
