@@ -7,6 +7,7 @@ import { printMiseEnPlace } from '../lib/printMiseEnPlace';
 import EventsList from './events/EventsList';
 import Calendar from './events/Calendar';
 import StandingServices from './events/StandingServices';
+import Contracts from './events/Contracts';
 import BrigadePlan from './events/BrigadePlan';
 import StationView from './events/StationView';
 
@@ -14,6 +15,7 @@ const TABS = [
   { key: 'list', label: 'Events' },
   { key: 'calendar', label: 'Calendar' },
   { key: 'services', label: 'Standing services' },
+  { key: 'contracts', label: 'Contracts' },
   { key: 'plan', label: 'Brigade plan' },
   { key: 'stations', label: 'Station view' },
 ];
@@ -103,6 +105,7 @@ export default function Events() {
           )}
           {tab === 'calendar' && <Calendar events={events} services={services} />}
           {tab === 'services' && <StandingServices services={services} dishes={dishes} onChanged={load} />}
+          {tab === 'contracts' && <Contracts />}
           {tab === 'plan' && <BrigadePlan events={events} services={services} dishes={dishes} staff={staff} />}
           {tab === 'stations' && <StationView events={events} services={services} dishes={dishes} />}
         </>

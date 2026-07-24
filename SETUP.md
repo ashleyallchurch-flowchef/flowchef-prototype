@@ -343,6 +343,40 @@ This stage doesn't yet touch events, contracts, or the calendar — those
 are still being built next. Existing events and standing services are
 untouched.
 
+## How to test Contracts
+
+**Contracts** is a new tab on the **This week** page (next to "Standing
+services", not replacing it yet). This is where a rotating menu cycle
+for an ongoing site gets built — e.g. "Acme Corp canteen, 120 covers,
+7-day cycle starting Monday 1 Jan, serving Sunday lunch on Mondays and
+Tuesdays, Bar snacks on Thursdays."
+
+1. Open **This week** → **Contracts**. Create one with the form at the
+   top (name, default covers, cycle length in days). It should open
+   straight into edit view with an empty day-by-day grid.
+2. Build a couple of menus first in **Menu builder** if you haven't —
+   the day dropdowns in a contract's cycle pull from that same list.
+3. In edit view, pick a menu from each day's dropdown. The card should
+   immediately show that menu's type and cost underneath. Picking
+   "— none —" clears that day.
+4. Change **Cycle length (days)** — e.g. from 7 to 14 or 28 — and
+   confirm the grid grows/shrinks to match, with day labels switching
+   to "Week 2 · Mon" style for anything longer than 7 days (for 7 or
+   fewer, it's just Mon–Sun).
+5. Change **Cycle start date** and confirm it saves (the date field
+   should keep showing your chosen date after you click elsewhere —
+   this took a small fix, since the browser doesn't always apply
+   React's initial value to `<input type="date">` correctly on the
+   first render).
+6. Go back to the list (**← All contracts**) and confirm the card shows
+   the right cycle length, default covers, and an "N/total days
+   assigned" pill. **Delete contract** from edit view should remove it.
+
+This stage builds the contract itself but doesn't wire it into the
+Calendar, Brigade plan, Station view, or staff conflict checks yet —
+those still read from standing services. That wiring, and retiring
+standing services once it's done, are the next two stages.
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).
