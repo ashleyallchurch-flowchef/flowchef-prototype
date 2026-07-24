@@ -26,7 +26,7 @@ export default defineConfig({
       { find: /^(\.\.?\/)+lib\/profiles$/, replacement: path.resolve(__dirname, 'src/demo/profiles.js') },
       { find: /^(\.\.?\/)+lib\/shifts$/, replacement: path.resolve(__dirname, 'src/demo/shifts.js') },
       { find: /^(\.\.?\/)+lib\/holidays$/, replacement: path.resolve(__dirname, 'src/demo/holidays.js') },
-      { find: /^(\.\.?\/)+lib\/menuDraft$/, replacement: path.resolve(__dirname, 'src/demo/menuDraft.js') },
+      { find: /^(\.\.?\/)+lib\/menus$/, replacement: path.resolve(__dirname, 'src/demo/menus.js') },
       // brigadePlan.js lives inside lib/ itself, so its own import of
       // holidays.js is a same-directory "./holidays" — the regexes
       // above never match that (no "lib/" prefix to find), which is

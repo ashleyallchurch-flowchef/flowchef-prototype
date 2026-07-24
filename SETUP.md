@@ -311,7 +311,37 @@ anything existing, so it's safe to run even mid-way through this
 feature being built. A later migration will retire the old
 standing-services tables once the new screens fully replace them.
 
-There's no new UI for this yet — that's next.
+## How to test the rebuilt Menu builder
+
+**Menu builder** (sidebar, manager only) now works over reusable, named
+menus instead of one anonymous draft. `lib/menuDraft.js` and the old
+draft UI are gone — this is what replaced them.
+
+1. Open **Menu builder**. You should see a list of menu cards, not a
+   single 3-course form. If this is a fresh database, the list starts
+   empty — create one with the form at the top (give it a name, pick
+   **Set menu** or **À la carte**, click **+ New menu**). It should open
+   straight into edit view.
+2. In edit view, use **+ Add section** to add a few sections — unlike
+   the old Starter/Main/Dessert slots, sections can be named anything
+   (e.g. "Sides", "Sandwiches", or just "Dishes" for an à la carte menu).
+3. Click dishes in a section's pill picker to add/remove them from that
+   section — toggling updates the cost total immediately.
+4. Toggle the menu type between **Set menu** and **À la carte** and
+   confirm the cost summary label changes accordingly ("Food cost per
+   cover" vs "Combined food cost (all dishes on this menu)").
+5. Rename the menu (the title is an editable field — click away to
+   save) and rename a section the same way.
+6. Click **Print breakdown sheet** — it should open the browser print
+   dialog with every dish's components grouped by section, same style
+   as the other printable sheets in the app.
+7. Go back to the list (**← All menus**) and confirm your new menu
+   shows its correct type, section count, and cost. **Delete menu**
+   from edit view should remove it from the list.
+
+This stage doesn't yet touch events, contracts, or the calendar — those
+are still being built next. Existing events and standing services are
+untouched.
 
 ## Deploying (Netlify)
 
