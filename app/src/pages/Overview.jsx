@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { fetchDishes } from '../lib/dishes';
 import { fetchEvents } from '../lib/events';
-import { fetchRecurringServices } from '../lib/recurringServices';
 import { fetchContracts } from '../lib/contracts';
 import { fetchMenus } from '../lib/menus';
 import { fetchProfiles } from '../lib/profiles';
@@ -14,8 +13,8 @@ import { getWeekDates, dayLabel } from '../lib/weekPlan';
 
 // The manager's home page — ported from the prototype's pageDashboard(),
 // now built from real data instead of a Stage 1 placeholder: this
-// week's events (including standing-service forecasts), the size of
-// the recipe library, and any rota conflicts that need a look.
+// week's events (including contract forecasts), the size of the recipe
+// library, and any rota conflicts that need a look.
 export default function Overview() {
   const { profile } = useAuth();
   const navigate = useNavigate();
@@ -33,10 +32,10 @@ export default function Overview() {
     setLoading(true);
     setError('');
     try {
-      const [d, e, services, contracts, menus, staff, holidays] = await Promise.all([
-        fetchDishes(), fetchEvents(), fetchRecurringServices(), fetchContracts(), fetchMenus(), fetchProfiles(), fetchHolidays(),
+      const [d, e, contracts, menus, staff, holidays] = await Promise.all([
+        fetchDishes(), fetchEvents(), fetchContracts(), fetchMenus(), fetchProfiles(), fetchHolidays(),
       ]);
-      const resolved = getResolvedWeekEvents(e, services, contracts, menus);
+      const resolved = getResolvedWeekEvents(e, contracts, menus);
       const shiftsByProfile = await fetchShifts(getWeekDates(e));
       const { personBlocks } = buildWeeklyPlan(resolved, d, staff);
       setDishes(d);

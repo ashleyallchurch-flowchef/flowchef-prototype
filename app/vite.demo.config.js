@@ -22,7 +22,6 @@ export default defineConfig({
     alias: [
       { find: /^(\.\.?\/)+lib\/dishes$/, replacement: path.resolve(__dirname, 'src/demo/dishes.js') },
       { find: /^(\.\.?\/)+lib\/events$/, replacement: path.resolve(__dirname, 'src/demo/events.js') },
-      { find: /^(\.\.?\/)+lib\/recurringServices$/, replacement: path.resolve(__dirname, 'src/demo/recurringServices.js') },
       { find: /^(\.\.?\/)+lib\/profiles$/, replacement: path.resolve(__dirname, 'src/demo/profiles.js') },
       { find: /^(\.\.?\/)+lib\/shifts$/, replacement: path.resolve(__dirname, 'src/demo/shifts.js') },
       { find: /^(\.\.?\/)+lib\/holidays$/, replacement: path.resolve(__dirname, 'src/demo/holidays.js') },

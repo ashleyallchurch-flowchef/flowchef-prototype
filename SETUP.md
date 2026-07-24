@@ -162,15 +162,24 @@ from Stage 2 if you haven't added your own yet.
 If all of that works, Stage 3 is solid and we can move on to Stage 4
 (events, services and the weekly calendar).
 
-## How to test Stage 4 (Events, standing services & calendar)
+## How to test Stage 4 (Events & calendar)
 
 Optional: run `supabase/seed_example_events.sql` in the SQL Editor
 (after `seed_example_dishes.sql`, since these events reference those
 dishes by name) to load the prototype's original 2 example events.
 
-1. Sign in as manager, click **This week**. You'll see five tabs:
-   Events, Calendar, Standing services, Brigade plan, Station view — the
-   last two are still "not built yet" placeholders until Stage 6.
+> This stage originally introduced "standing services" — a repeating
+> weekly slot with one fixed menu, shown on the Calendar as a forecast
+> alongside real events. That feature has since been retired and
+> replaced by **Contracts** (a more general rotating menu cycle, not
+> limited to a single week) — see "How to test Contracts" and "How to
+> test contracts feeding into the resolved week" further down. The
+> steps below now cover just one-off events and the Calendar.
+
+1. Sign in as manager, click **This week**. On a fresh database you'll
+   see four tabs: Events, Calendar, Contracts, Brigade plan, Station
+   view — Brigade plan and Station view are still "not built yet"
+   placeholders until Stage 6.
 2. On **Events**, paste this into "Or paste an event sheet":
    ```
    Lindfield Corporate Dinner
@@ -191,14 +200,7 @@ dishes by name) to load the prototype's original 2 example events.
    below, sorted by date among any other events.
 4. Click **Calendar**. You should see all 7 days of the week the event
    falls in, with the event showing on its correct day.
-5. Click **Standing services**, and create one: name it "Sunday lunch
-   service", tick **Sun**, set a time and default covers, tick a dish or
-   two, then **Create standing service**.
-6. Go back to **Calendar** — the Sunday should now show your standing
-   service, tagged "Standing service" to show it's a repeating default
-   rather than a one-off booking, alongside any real events that week.
-7. Refresh the page entirely — everything (events, the standing service)
-   should still be there.
+5. Refresh the page entirely — the event should still be there.
 
 If all of that works, Stage 4 is solid and we can move on to Stage 5
 (staff allocation, holidays and conflict detection).
@@ -295,21 +297,35 @@ If all of that works, every stage is built. FlowChef now has persistent,
 shared, role-separated data instead of the prototype's in-browser-memory
 state — see the "Deploying" section below to put it live.
 
-## Menus & contract catering (in progress)
+## Menus & contract catering
 
-FlowChef is being extended with reusable, named menus (for everyday
-kitchen use, not just one-off events) and "contracts" — an ongoing
-client/site fed off a rotating menu cycle (e.g. a canteen on a 4-week
-rotation), generalizing what standing services did. This is being
-built in stages, same as everything above.
+FlowChef was extended with reusable, named menus (for everyday kitchen
+use, not just one-off events) and "contracts" — an ongoing client/site
+fed off a rotating menu cycle (e.g. a canteen on a 4-week rotation),
+generalizing what standing services used to do. Standing services
+themselves have now been retired in favour of contracts.
 
-**Database migration**: once you have a Supabase project connected, run
-`supabase/migration_3_menus_and_contracts.sql` in the SQL Editor. It
-only adds new tables and copies your existing standing services and
-current menu draft into the new shape — it doesn't remove or change
-anything existing, so it's safe to run even mid-way through this
-feature being built. A later migration will retire the old
-standing-services tables once the new screens fully replace them.
+**If you're setting up a brand new project**: `schema.sql` already
+includes menus and contracts (and never creates the old standing
+services / menu draft tables) — you don't need to run any of the
+migrations below, and you can skip straight to "How to test the
+rebuilt Menu builder".
+
+**If you built along stage by stage from an earlier point** and your
+database still has the original schema, run these two migrations in
+the SQL Editor, in order:
+
+1. `supabase/migration_3_menus_and_contracts.sql` — adds the new
+   menus/contracts tables and copies your existing standing services
+   and current menu draft into the new shape. Non-destructive: it
+   doesn't remove or change anything existing.
+2. `supabase/migration_4_retire_standing_services.sql` — once you've
+   confirmed in the app that everything migrated correctly (your old
+   standing services show up as contracts, your menu draft shows up as
+   a menu), this drops the now-unused `recurring_services`,
+   `recurring_service_dishes`, and `menu_draft` tables, and the
+   `events.source_pattern_id` column. This one IS destructive — don't
+   run it until you're sure you don't need the old data any more.
 
 ## How to test the rebuilt Menu builder
 
@@ -372,36 +388,32 @@ Tuesdays, Bar snacks on Thursdays."
    the right cycle length, default covers, and an "N/total days
    assigned" pill. **Delete contract** from edit view should remove it.
 
-This stage builds the contract itself but doesn't wire it into the
-Calendar, Brigade plan, Station view, or staff conflict checks yet —
-those still read from standing services. That wiring, and retiring
-standing services once it's done, are the next two stages.
+This stage builds the contract itself; the next stage wires it into the
+Calendar, Brigade plan, Station view, and staff conflict checks.
 
 ## How to test contracts feeding into the resolved week
 
 Calendar, Brigade plan, Station view, Staff allocation, My week, and
-Overview now all resolve contracts the same way they already resolved
-standing services: for each day of the week being shown, work out that
-contract's day-position in its rotation (counting from its cycle start
-date), look up which menu is assigned to that position, and — if one
-is — add a virtual entry for that contract with that menu's dishes,
-scaled by the contract's default covers. This is on top of standing
-services, not a replacement of them yet, so both can be in use at once.
+Overview all resolve contracts into the week they show: for each day of
+the week being shown, work out that contract's day-position in its
+rotation (counting from its cycle start date), look up which menu is
+assigned to that position, and — if one is — add a virtual entry for
+that contract with that menu's dishes, scaled by the contract's default
+covers. This replaces what standing services used to do (see "Menus &
+contract catering" above for the retirement migration).
 
 1. In **Contracts**, make sure a contract has at least one menu assigned
    somewhere in its cycle (see the previous section).
 2. Go to **This week** → **Calendar**. A day whose cycle-position has a
    menu assigned should show the contract's name and covers, tagged
-   **Contract** (a standing service's forecast is tagged **Standing
-   service** — same idea, different source, both possible on the same
-   day if you set both up).
+   **Contract**.
 3. **Brigade plan** and **Station view** should include that contract's
    dishes in their totals — station groupings and scaled ingredient
    quantities should reflect the contract's covers, same as any other
    event.
 4. **Staff allocation** → **Conflicts this week** should flag anyone
    assigned to a contract day who isn't rostered on, same as it already
-   does for one-off events and standing services.
+   does for one-off events.
 5. **Overview**'s "Events this week" count and "Coming up" list should
    include the contract's day(s); a team member's **My week** should
    show their own tasks from a contract day the same way it shows tasks
@@ -410,6 +422,28 @@ services, not a replacement of them yet, so both can be in use at once.
    change the cycle length/start date) and refresh — the Calendar entry
    should update to match immediately, since none of this is stored
    anywhere except the contract's own cycle definition.
+
+## How to test the standing services retirement
+
+Standing services (the "Standing services" tab, `lib/recurringServices.js`,
+and the `recurring_services` / `recurring_service_dishes` / `menu_draft`
+tables) are gone — contracts fully replace what they did.
+
+1. **This week** should show four tabs: Events, Calendar, Contracts,
+   Brigade plan, Station view — there's no "Standing services" tab any
+   more.
+2. Everything from the previous section (Calendar showing a contract's
+   day, Brigade plan/Station view including its dishes, staff conflicts,
+   Overview, My week) should still work exactly as described there —
+   none of it depended on standing services still existing, only on
+   contracts.
+3. If you're upgrading an existing database rather than starting fresh,
+   run `supabase/migration_4_retire_standing_services.sql` (see "Menus &
+   contract catering" above) once you've confirmed your old standing
+   services already show up correctly as contracts. Afterwards,
+   `recurring_services`, `recurring_service_dishes`, and `menu_draft`
+   should no longer appear in Supabase's Table Editor, and the app
+   should work exactly as before the migration.
 
 ## Deploying (Netlify)
 

@@ -8,10 +8,10 @@
 --   profiles                 -> every person who can log in (managers + team members)
 --   dishes / dish_ingredients -> the recipe library
 --   events / event_dishes     -> one-off events (weddings, private dinners, etc.)
---   recurring_services / recurring_service_dishes -> standing weekly services (e.g. "Sunday lunch")
+--   menus / menu_sections / menu_section_dishes -> reusable, named menus
+--   contracts / contract_cycle_days -> ongoing sites fed off a rotating menu cycle
 --   shifts                   -> the weekly rota
 --   holidays                 -> time-off requests
---   menu_draft                -> the single in-progress menu being built
 
 -- ============================================================
 -- 1. PROFILES
@@ -95,30 +95,73 @@ create table public.dish_ingredients (
 );
 
 -- ============================================================
--- 3. EVENTS (one-off) & RECURRING SERVICES (standing weekly services)
+-- 3. MENUS, CONTRACTS & EVENTS
 -- ============================================================
 
--- A recurring service is a template, e.g. "Sunday lunch, 60 covers,
--- every Sunday". FlowChef shows it on the calendar automatically using
--- these defaults. It does NOT create real rows every week by itself —
--- there's no background job to worry about. If you need to change
--- something for one specific date (more covers, a different dessert),
--- the app creates a normal event row linked back to this template via
--- source_pattern_id (see below), which overrides the default for that
--- date only.
-create table public.recurring_services (
+-- A named, reusable menu — build it once, use it whenever (an everyday
+-- kitchen menu), or as the building block for a contract's rotation
+-- below. menu_type is a soft hint for the UI (a "set" menu expects one
+-- dish per section; "a_la_carte" allows several) — nothing in the
+-- database enforces it.
+create table public.menus (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  days_of_week text[] not null default '{}', -- e.g. {'Sun'} or {'Mon','Tue','Wed','Thu','Fri'}
-  time text not null default '',
-  default_covers integer not null default 0,
+  menu_type text not null default 'set' check (menu_type in ('set', 'a_la_carte')),
+  is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
 
-create table public.recurring_service_dishes (
-  service_id uuid not null references public.recurring_services(id) on delete cascade,
+-- Ordered, freely-named sections within a menu (e.g. "Starter", "Sides",
+-- "Sandwiches") — however many a menu actually needs.
+create table public.menu_sections (
+  id uuid primary key default gen_random_uuid(),
+  menu_id uuid not null references public.menus(id) on delete cascade,
+  name text not null,
+  position integer not null default 0
+);
+
+-- The dish(es) within a section — one for a set menu, several for
+-- à la carte.
+create table public.menu_section_dishes (
+  section_id uuid not null references public.menu_sections(id) on delete cascade,
   dish_id uuid not null references public.dishes(id) on delete cascade,
-  primary key (service_id, dish_id)
+  position integer not null default 0,
+  primary key (section_id, dish_id)
+);
+
+-- An ongoing client/site relationship (a canteen, a corporate contract,
+-- a care home), fed off a rotating menu cycle (e.g. a 4-week rotation).
+-- Its rotation lives directly on this row — one active rotation per
+-- contract at a time, not a history of past ones — to keep this simple
+-- to reason about. FlowChef shows it on the calendar automatically
+-- using these defaults; it does NOT create real event rows every day by
+-- itself. If you need to change something for one specific date (more
+-- covers, a swapped dessert), the app creates a normal event row linked
+-- back to this contract via source_contract_id (see below), which
+-- overrides the default for that date only.
+create table public.contracts (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  default_covers integer not null default 0,
+  notes text not null default '',
+  cycle_length_days integer not null default 7,
+  -- Always a Monday by default, so that for the common 7-day-cycle
+  -- case, day_index below lines up directly with the day of the week
+  -- (0=Mon ... 6=Sun) without needing any date arithmetic to reason
+  -- about. Longer cycles (e.g. 28 days for a 4-week rotation) still
+  -- count from this same date.
+  cycle_start_date date not null default '2024-01-01',
+  created_at timestamptz not null default now()
+);
+
+-- Which menu plays on which day-position of a contract's rotation.
+-- "What's site X serving today" = work out today's day_index from
+-- cycle_start_date and cycle_length_days, look it up here.
+create table public.contract_cycle_days (
+  contract_id uuid not null references public.contracts(id) on delete cascade,
+  day_index integer not null,
+  menu_id uuid not null references public.menus(id) on delete cascade,
+  primary key (contract_id, day_index)
 );
 
 create table public.events (
@@ -129,9 +172,9 @@ create table public.events (
   covers integer not null default 0,
   dietary text[] not null default '{}',
   unmatched text[] not null default '{}', -- menu lines from an import that didn't match a known dish
-  -- set only when this event is a one-date override of a recurring service;
-  -- null for an ordinary one-off event
-  source_pattern_id uuid references public.recurring_services(id) on delete set null,
+  -- set only when this event is a one-date override of a contract's
+  -- rotation; null for an ordinary one-off event
+  source_contract_id uuid references public.contracts(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -174,25 +217,7 @@ create table public.holidays (
 );
 
 -- ============================================================
--- 5. MENU BUILDER DRAFT
--- There is only ever one "current draft" menu, same as the prototype's
--- single in-memory menuSlots object. This table is deliberately limited
--- to a single row (id is always 1) so the app always knows where to
--- read/write the draft without needing to track an ID.
--- ============================================================
-create table public.menu_draft (
-  id smallint primary key default 1 check (id = 1),
-  name text not null default '',
-  cover_count integer not null default 80,
-  starter_dish_id uuid references public.dishes(id) on delete set null,
-  main_dish_id uuid references public.dishes(id) on delete set null,
-  dessert_dish_id uuid references public.dishes(id) on delete set null,
-  updated_at timestamptz not null default now()
-);
-insert into public.menu_draft (id) values (1);
-
--- ============================================================
--- 6. ACCESS RULES (Row Level Security)
+-- 5. ACCESS RULES (Row Level Security)
 -- These are enforced by the database itself, not just hidden in the UI —
 -- a team member's login literally cannot fetch another team member's
 -- shifts or holidays, even if the app had a bug.
@@ -203,11 +228,13 @@ alter table public.dishes enable row level security;
 alter table public.dish_ingredients enable row level security;
 alter table public.events enable row level security;
 alter table public.event_dishes enable row level security;
-alter table public.recurring_services enable row level security;
-alter table public.recurring_service_dishes enable row level security;
+alter table public.menus enable row level security;
+alter table public.menu_sections enable row level security;
+alter table public.menu_section_dishes enable row level security;
+alter table public.contracts enable row level security;
+alter table public.contract_cycle_days enable row level security;
 alter table public.shifts enable row level security;
 alter table public.holidays enable row level security;
-alter table public.menu_draft enable row level security;
 
 -- Profiles: any logged-in user can read the whole team roster (same
 -- read-for-everyone pattern as dishes/events below). This isn't just
@@ -237,14 +264,20 @@ create policy "events_write" on public.events for all using (public.is_manager()
 create policy "event_dishes_select" on public.event_dishes for select using (auth.uid() is not null);
 create policy "event_dishes_write" on public.event_dishes for all using (public.is_manager()) with check (public.is_manager());
 
-create policy "recurring_services_select" on public.recurring_services for select using (auth.uid() is not null);
-create policy "recurring_services_write" on public.recurring_services for all using (public.is_manager()) with check (public.is_manager());
+create policy "menus_select" on public.menus for select using (auth.uid() is not null);
+create policy "menus_write" on public.menus for all using (public.is_manager()) with check (public.is_manager());
 
-create policy "recurring_service_dishes_select" on public.recurring_service_dishes for select using (auth.uid() is not null);
-create policy "recurring_service_dishes_write" on public.recurring_service_dishes for all using (public.is_manager()) with check (public.is_manager());
+create policy "menu_sections_select" on public.menu_sections for select using (auth.uid() is not null);
+create policy "menu_sections_write" on public.menu_sections for all using (public.is_manager()) with check (public.is_manager());
 
-create policy "menu_draft_select" on public.menu_draft for select using (auth.uid() is not null);
-create policy "menu_draft_write" on public.menu_draft for all using (public.is_manager()) with check (public.is_manager());
+create policy "menu_section_dishes_select" on public.menu_section_dishes for select using (auth.uid() is not null);
+create policy "menu_section_dishes_write" on public.menu_section_dishes for all using (public.is_manager()) with check (public.is_manager());
+
+create policy "contracts_select" on public.contracts for select using (auth.uid() is not null);
+create policy "contracts_write" on public.contracts for all using (public.is_manager()) with check (public.is_manager());
+
+create policy "contract_cycle_days_select" on public.contract_cycle_days for select using (auth.uid() is not null);
+create policy "contract_cycle_days_write" on public.contract_cycle_days for all using (public.is_manager()) with check (public.is_manager());
 
 -- Shifts: managers see/edit everyone's; a team member can only ever see
 -- their own. Only managers build the rota.

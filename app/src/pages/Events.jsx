@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { fetchDishes } from '../lib/dishes';
 import { fetchEvents } from '../lib/events';
-import { fetchRecurringServices } from '../lib/recurringServices';
 import { fetchContracts } from '../lib/contracts';
 import { fetchMenus } from '../lib/menus';
 import { fetchProfiles } from '../lib/profiles';
 import { printMiseEnPlace } from '../lib/printMiseEnPlace';
 import EventsList from './events/EventsList';
 import Calendar from './events/Calendar';
-import StandingServices from './events/StandingServices';
 import Contracts from './events/Contracts';
 import BrigadePlan from './events/BrigadePlan';
 import StationView from './events/StationView';
@@ -16,7 +14,6 @@ import StationView from './events/StationView';
 const TABS = [
   { key: 'list', label: 'Events' },
   { key: 'calendar', label: 'Calendar' },
-  { key: 'services', label: 'Standing services' },
   { key: 'contracts', label: 'Contracts' },
   { key: 'plan', label: 'Brigade plan' },
   { key: 'stations', label: 'Station view' },
@@ -26,7 +23,6 @@ export default function Events() {
   const [tab, setTab] = useState('list');
   const [dishes, setDishes] = useState([]);
   const [events, setEvents] = useState([]);
-  const [services, setServices] = useState([]);
   const [contracts, setContracts] = useState([]);
   const [menus, setMenus] = useState([]);
   const [staff, setStaff] = useState([]);
@@ -42,12 +38,11 @@ export default function Events() {
     setLoading(true);
     setError('');
     try {
-      const [d, e, s, c, m, st] = await Promise.all([
-        fetchDishes(), fetchEvents(), fetchRecurringServices(), fetchContracts(), fetchMenus(), fetchProfiles(),
+      const [d, e, c, m, st] = await Promise.all([
+        fetchDishes(), fetchEvents(), fetchContracts(), fetchMenus(), fetchProfiles(),
       ]);
       setDishes(d);
       setEvents(e);
-      setServices(s);
       setContracts(c);
       setMenus(m);
       setStaff(st);
@@ -74,7 +69,7 @@ export default function Events() {
   return (
     <>
       <div className="topline">
-        <div><h1>This week</h1><p>Upload event sheets, set up standing services, and see the week at a glance.</p></div>
+        <div><h1>This week</h1><p>Upload event sheets, set up rotating contracts, and see the week at a glance.</p></div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <span className="tag">{selectedEventIds.size} selected</span>
           <button
@@ -111,11 +106,10 @@ export default function Events() {
               onSelectAll={selectAll}
             />
           )}
-          {tab === 'calendar' && <Calendar events={events} services={services} contracts={contracts} menus={menus} />}
-          {tab === 'services' && <StandingServices services={services} dishes={dishes} onChanged={load} />}
+          {tab === 'calendar' && <Calendar events={events} contracts={contracts} menus={menus} />}
           {tab === 'contracts' && <Contracts onChanged={load} />}
-          {tab === 'plan' && <BrigadePlan events={events} services={services} contracts={contracts} menus={menus} dishes={dishes} staff={staff} />}
-          {tab === 'stations' && <StationView events={events} services={services} contracts={contracts} menus={menus} dishes={dishes} />}
+          {tab === 'plan' && <BrigadePlan events={events} contracts={contracts} menus={menus} dishes={dishes} staff={staff} />}
+          {tab === 'stations' && <StationView events={events} contracts={contracts} menus={menus} dishes={dishes} />}
         </>
       )}
     </>

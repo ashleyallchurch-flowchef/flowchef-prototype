@@ -1,9 +1,7 @@
 // Date/week helpers shared across the events, staff and brigade-plan
 // pages. getWeekDates/dayLabel/shortDay are ported directly from the
 // prototype; resolveWeek is new, for combining one-off events with
-// recurring-service defaults (see recurringServices.js).
-
-const WEEKDAY_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// contract menu-cycle forecasts (see contracts.js).
 
 export function getWeekDates(events) {
   const refDates = events.length ? events.map((e) => e.date) : [new Date().toISOString().slice(0, 10)];
@@ -19,11 +17,6 @@ export function getWeekDates(events) {
     out.push(dt.toISOString().slice(0, 10));
   }
   return out;
-}
-
-export function weekdayAbbr(dateStr) {
-  const d = new Date(dateStr);
-  return WEEKDAY_ABBR[d.getDay()];
 }
 
 export function dayLabel(dateStr) {
@@ -51,34 +44,16 @@ function cycleDayIndex(dateStr, contract) {
 }
 
 // For each date, combines the real one-off events on that date with a
-// "virtual" entry for every standing service whose weekly pattern covers
-// that weekday, and every contract whose menu cycle has a menu assigned
+// "virtual" entry for every contract whose menu cycle has a menu assigned
 // to that day — unless a real event row already exists for this specific
-// date and source (source_pattern_id / source_contract_id set), in which
-// case the real row is shown instead and no virtual duplicate is created.
-// Virtual entries don't exist in the database until someone turns them
-// into a real event.
-export function resolveWeek(dates, events, services, contracts = [], menus = []) {
+// date and contract (source_contract_id set), in which case the real row
+// is shown instead and no virtual duplicate is created. Virtual entries
+// don't exist in the database until someone turns them into a real event.
+export function resolveWeek(dates, events, contracts = [], menus = []) {
   const byDate = {};
   dates.forEach((date) => {
     const dayEvents = events.filter((e) => e.date === date);
-    const coveredPatternIds = new Set(dayEvents.filter((e) => e.sourcePatternId).map((e) => e.sourcePatternId));
     const coveredContractIds = new Set(dayEvents.filter((e) => e.sourceContractId).map((e) => e.sourceContractId));
-    const weekday = weekdayAbbr(date);
-    const virtualServices = services
-      .filter((s) => s.daysOfWeek.includes(weekday) && !coveredPatternIds.has(s.id))
-      .map((s) => ({
-        id: `virtual-${s.id}-${date}`,
-        name: s.name,
-        date,
-        time: s.time,
-        covers: s.defaultCovers,
-        dishIds: s.dishIds,
-        dietary: [],
-        unmatched: [],
-        isVirtual: true,
-        sourcePatternId: s.id,
-      }));
     const virtualContracts = contracts
       .filter((c) => !coveredContractIds.has(c.id))
       .map((c) => {
@@ -100,7 +75,7 @@ export function resolveWeek(dates, events, services, contracts = [], menus = [])
         };
       })
       .filter(Boolean);
-    byDate[date] = [...dayEvents, ...virtualServices, ...virtualContracts].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    byDate[date] = [...dayEvents, ...virtualContracts].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   });
   return byDate;
 }

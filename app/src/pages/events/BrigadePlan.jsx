@@ -4,12 +4,12 @@ import { dayLabel } from '../../lib/weekPlan';
 // Ported from the prototype's pageEventsPlan(): every brigade member's
 // mise en place for the week, grouped by person, plus a "needs cover"
 // list for any station nobody on the team has the skill for. Runs
-// against the resolved week (one-off events + standing-service +
-// contract forecasts), same as the conflict checker in Stage 5.
-export default function BrigadePlan({ events, services, contracts = [], menus = [], dishes, staff }) {
-  const resolved = getResolvedWeekEvents(events, services, contracts, menus);
+// against the resolved week (one-off events + contract forecasts), same
+// as the conflict checker in Stage 5.
+export default function BrigadePlan({ events, contracts = [], menus = [], dishes, staff }) {
+  const resolved = getResolvedWeekEvents(events, contracts, menus);
   if (!resolved.length) {
-    return <div className="card empty"><span className="serif">No events to plan against</span>Add at least one event, or set up a standing service or contract, to generate a brigade-wide mise en place sheet.</div>;
+    return <div className="card empty"><span className="serif">No events to plan against</span>Add at least one event, or set up a contract, to generate a brigade-wide mise en place sheet.</div>;
   }
   const { personBlocks, unassigned } = buildWeeklyPlan(resolved, dishes, staff);
   const profileIds = Object.keys(personBlocks);

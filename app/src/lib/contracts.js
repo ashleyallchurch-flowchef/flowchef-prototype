@@ -4,9 +4,9 @@ import { supabase } from '../supabaseClient';
 // (e.g. a canteen on a 4-week rotation) — see
 // supabase/migration_3_menus_and_contracts.sql. cycleDays maps a
 // day-position in the rotation (0-based, counting from cycle_start_date)
-// to one of the reusable menus from lib/menus.js. Standing services
-// (lib/recurringServices.js) are this idea's single-week-only
-// predecessor and are being retired once this replaces them everywhere.
+// to one of the reusable menus from lib/menus.js. This replaces standing
+// services (the old single-week-only recurring_services table), retired
+// in migration_4_retire_standing_services.sql.
 function fromRow(row) {
   return {
     id: row.id,

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { fetchProfiles } from '../lib/profiles';
 import { fetchEvents } from '../lib/events';
 import { fetchDishes } from '../lib/dishes';
-import { fetchRecurringServices } from '../lib/recurringServices';
 import { fetchContracts } from '../lib/contracts';
 import { fetchMenus } from '../lib/menus';
 import { fetchShifts, setShiftOff as saveShiftOff, setShift as saveShift } from '../lib/shifts';
@@ -17,7 +16,6 @@ export default function Staff() {
   const [staff, setStaff] = useState([]);
   const [events, setEvents] = useState([]);
   const [dishes, setDishes] = useState([]);
-  const [services, setServices] = useState([]);
   const [contracts, setContracts] = useState([]);
   const [menus, setMenus] = useState([]);
   const [holidays, setHolidays] = useState([]);
@@ -33,13 +31,12 @@ export default function Staff() {
     setLoading(true);
     setError('');
     try {
-      const [s, e, d, sv, c, m, h] = await Promise.all([
-        fetchProfiles(), fetchEvents(), fetchDishes(), fetchRecurringServices(), fetchContracts(), fetchMenus(), fetchHolidays(),
+      const [s, e, d, c, m, h] = await Promise.all([
+        fetchProfiles(), fetchEvents(), fetchDishes(), fetchContracts(), fetchMenus(), fetchHolidays(),
       ]);
       setStaff(s);
       setEvents(e);
       setDishes(d);
-      setServices(sv);
       setContracts(c);
       setMenus(m);
       setHolidays(h);
@@ -89,7 +86,7 @@ export default function Staff() {
   if (loading) return <p style={{ color: 'var(--ink-soft)' }}>Loading staff allocation…</p>;
 
   const weekDates = getWeekDates(events);
-  const resolvedEvents = getResolvedWeekEvents(events, services, contracts, menus);
+  const resolvedEvents = getResolvedWeekEvents(events, contracts, menus);
   const { personBlocks } = buildWeeklyPlan(resolvedEvents, dishes, staff);
   const conflicts = getShiftConflicts(personBlocks, staff, shiftsByProfile, holidays);
 

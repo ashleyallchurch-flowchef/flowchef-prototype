@@ -1,14 +1,13 @@
 import { getWeekDates, resolveWeek } from './weekPlan';
 import { isOnApprovedHoliday } from './holidays';
 
-// Every event this week (real bookings + each standing service's
-// forecast for the days it repeat, + each contract's menu-cycle forecast
-// for the days it covers) flattened into one list, in the same shape
-// either way — so the rest of this file doesn't need to care which is
-// which.
-export function getResolvedWeekEvents(events, services, contracts = [], menus = []) {
+// Every event this week (real bookings + each contract's menu-cycle
+// forecast for the days it covers) flattened into one list, in the same
+// shape either way — so the rest of this file doesn't need to care which
+// is which.
+export function getResolvedWeekEvents(events, contracts = [], menus = []) {
   const dates = getWeekDates(events);
-  const byDate = resolveWeek(dates, events, services, contracts, menus);
+  const byDate = resolveWeek(dates, events, contracts, menus);
   return dates.flatMap((d) => byDate[d]);
 }
 

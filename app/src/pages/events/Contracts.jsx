@@ -23,10 +23,8 @@ const emptyForm = { name: '', defaultCovers: '', notes: '', cycleLengthDays: 7, 
 
 // A contract is an ongoing client/site fed off a rotating menu cycle
 // (e.g. a canteen on a 4-week rotation) — the generalized replacement
-// for standing services (lib/recurringServices.js), which only covered
-// a single week repeating forever. Both exist side by side for now;
-// standing services are retired once the resolved-week engine (Calendar,
-// Brigade plan, Station view, etc.) reads from contracts instead.
+// for standing services, which only covered a single week repeating
+// forever (see migration_4_retire_standing_services.sql).
 export default function Contracts({ onChanged }) {
   const [contracts, setContracts] = useState([]);
   const [menus, setMenus] = useState([]);
