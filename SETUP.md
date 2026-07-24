@@ -295,6 +295,24 @@ If all of that works, every stage is built. FlowChef now has persistent,
 shared, role-separated data instead of the prototype's in-browser-memory
 state — see the "Deploying" section below to put it live.
 
+## Menus & contract catering (in progress)
+
+FlowChef is being extended with reusable, named menus (for everyday
+kitchen use, not just one-off events) and "contracts" — an ongoing
+client/site fed off a rotating menu cycle (e.g. a canteen on a 4-week
+rotation), generalizing what standing services did. This is being
+built in stages, same as everything above.
+
+**Database migration**: once you have a Supabase project connected, run
+`supabase/migration_3_menus_and_contracts.sql` in the SQL Editor. It
+only adds new tables and copies your existing standing services and
+current menu draft into the new shape — it doesn't remove or change
+anything existing, so it's safe to run even mid-way through this
+feature being built. A later migration will retire the old
+standing-services tables once the new screens fully replace them.
+
+There's no new UI for this yet — that's next.
+
 ## Deploying (Netlify)
 
 1. Push this repository to GitHub (if it isn't already).
